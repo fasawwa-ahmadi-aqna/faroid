@@ -7,30 +7,302 @@
   <meta name="description" content="Belajar ilmu faraid (waris Islam) dengan simulasi interaktif. Dilengkapi materi, latihan soal, dan kalkulator pembagian harta warisan.">
   <link rel="stylesheet" href="style.css" />
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="URL_HALAMAN_ANDA">
+  <link rel="canonical" href="https://fasawwa-ahmadi-aqna.github.io/faroid/">
+  <link rel="icon" type="image/png" href="logo_fazz.png">
   <!-- fraction.js dari CDN -->
   <!--<script src="https://cdn.jsdelivr.net/npm/fraction.js@4.3.7/fraction.js"></script>-->
   <script src="fraction.js"></script>
+<style>
+/* ================= SPLASH SCREEN FARAID ================= */
+:root {
+  --splash-grad: linear-gradient(160deg, #0f766e 0%, #0d9488 52%, #115e59 100%);
+  --logo-splash-grad: radial-gradient(circle at 50% 35%, #115e59 0%, #0a3b37 58%, #071918 100%);
+}
+
+/* ================= HEADER ROW + TOMBOL INTRO ================= */
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.header-row h1 { margin: 0; }
+
+.btn-intro {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-intro:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.btn-intro:active {
+  transform: scale(0.96);
+}
+
+.logo-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--logo-splash-grad);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.45s ease;
+}
+.logo-splash.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.ambient-glow {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(45,212,191,.34) 0%, rgba(13,148,136,.08) 55%, transparent 72%);
+  filter: blur(24px);
+  animation: glowPulse 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glowPulse {
+  0%,100% { transform: scale(.92); opacity:.72; }
+  50% { transform: scale(1.14); opacity:1; }
+}
+
+.splash-bubbles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.chat-bubble-float {
+  position:absolute; bottom:-48px;
+  display:inline-flex; align-items:center; gap:4px;
+  padding:8px 12px; border-radius:16px 16px 16px 4px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(6px);
+  animation:floatUp var(--dur,4.5s) ease-in var(--delay,0s) infinite;
+}
+.chat-bubble-float.alt { border-radius:16px 16px 4px 16px; background:rgba(94,234,212,.14); }
+.chat-bubble-float span {
+  width:5px; height:5px; border-radius:999px; background:rgba(255,255,255,.85);
+  animation:dotBounce 1.2s ease-in-out infinite;
+}
+.chat-bubble-float span:nth-child(2){ animation-delay:.18s; }
+.chat-bubble-float span:nth-child(3){ animation-delay:.36s; }
+@keyframes dotBounce { 0%,100%{transform:translateY(0);opacity:.55;} 50%{transform:translateY(-3px);opacity:1;} }
+@keyframes floatUp {
+  0% { transform:translateY(0) translateX(0) scale(.85); opacity:0; }
+  15% { opacity:.85; }
+  80% { opacity:.65; }
+  100% { transform:translateY(-105vh) translateX(var(--drift,14px)) scale(1.05); opacity:0; }
+}
+
+.sparkle { position:absolute; top:var(--top,25%); left:var(--left,25%);
+  width:var(--size,14px); height:var(--size,14px); color:#99f6e4; pointer-events:none;
+  animation:sparkleTwinkle var(--twinkle-dur,2.2s) ease-in-out var(--twinkle-delay,0s) infinite;
+}
+.sparkle svg { width:100%; height:100%; display:block; }
+@keyframes sparkleTwinkle {
+  0%,100% { transform:scale(.4) rotate(0deg); opacity:.25; }
+  50% { transform:scale(1.18) rotate(25deg); opacity:1; }
+}
+
+.brand-mark-wrap { position:relative; z-index:2; margin-bottom:1.15rem;
+  animation:logoEntrance .85s cubic-bezier(.22,1,.36,1) both; }
+.brand-mark {
+  width:104px; height:104px; border-radius:30px;
+  background:linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.08));
+  border:1.5px solid rgba(255,255,255,.35);
+  box-shadow:0 20px 44px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.45);
+  backdrop-filter:blur(12px);
+  display:flex; align-items:center; justify-content:center; padding:16px;
+  animation:logoFloat 3s ease-in-out .85s infinite;
+}
+.brand-logo-img { width:100%; height:100%; object-fit:cover; display:block; border-radius:50%; }
+@keyframes logoEntrance {
+  0% { opacity:0; transform:scale(.65) translateY(16px); }
+  100% { opacity:1; transform:scale(1) translateY(0); }
+}
+@keyframes logoFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+
+.brand-name {
+  position:relative; z-index:2; font-size:1.85rem; font-weight:800;
+  color:cyan; letter-spacing:-.02em; line-height:1.2; margin-bottom:.45rem;
+  animation:textFadeUp .75s ease .2s both;
+}
+.brand-tagline {
+  position:relative; z-index:2; max-width:340px; font-size:.9rem;
+  color:rgba(240,253,250,.88); line-height:1.55;
+  animation:textFadeUp .75s ease .35s both;
+}
+@keyframes textFadeUp { 0%{opacity:0;transform:translateY(10px);} 100%{opacity:1;transform:translateY(0);} }
+
+/* ================= SPLASH SLIDER ================= */
+.splash-overlay {
+  position:fixed; inset:0; z-index:100; background:var(--splash-grad); color:#fff;
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:1.25rem 1.25rem 1.75rem;
+  transition:opacity .32s ease, transform .32s ease;
+}
+.splash-overlay.closing { opacity:0; transform:scale(.98); pointer-events:none; }
+.splash-overlay.hidden-splash { display:none; }
+
+.splash-top { max-width:540px; width:100%; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+.splash-logo { display:inline-flex; align-items:center; gap:.45rem; font-weight:800; font-size:.95rem; color:lime; }
+.splash-skip {
+  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); color:#fff;
+  padding:.42rem .85rem; border-radius:999px; font-family:inherit; font-size:.78rem; font-weight:700;
+  cursor:pointer; backdrop-filter:blur(8px);
+}
+
+.splash-slider-viewport { max-width:540px; width:100%; margin:0 auto; overflow:hidden; flex:1; display:flex; align-items:center; touch-action:pan-y; }
+.splash-track { display:flex; width:100%; transition:transform .38s cubic-bezier(.22,1,.36,1); }
+.splash-slide { min-width:100%; padding:1rem .25rem; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.slide-visual {
+  width:112px; height:112px; border-radius:32px;
+  background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.26);
+  backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center;
+  font-size:3.1rem; margin-bottom:1.5rem; box-shadow:0 14px 32px rgba(15,23,42,.22);
+}
+.slide-pill {
+  background:rgba(255,255,255,.16); color:#f0fdfa; font-size:.72rem; font-weight:800;
+  letter-spacing:.06em; text-transform:uppercase; padding:.28rem .75rem; border-radius:999px; margin-bottom:.75rem;
+}
+.splash-slide h2 { font-size:1.55rem; font-weight:800; letter-spacing:-.02em; line-height:1.25; margin-bottom:.7rem; }
+.splash-slide p { font-size:.92rem; line-height:1.6; color:rgba(255,255,255,.9); max-width:390px; }
+
+.splash-bottom { max-width:540px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:1.1rem; }
+.splash-dots { display:flex; align-items:center; justify-content:center; gap:.55rem; }
+.splash-dot { width:8px; height:8px; border-radius:999px; border:none; background:rgba(255,255,255,.38); cursor:pointer; transition:width .25s, background .25s; }
+.splash-dot.active { width:24px; background:#fff; }
+.splash-next-btn {
+  width:100%; min-height:50px; border:none; border-radius:16px; background:#fff; color:#0f766e;
+  font-family:inherit; font-size:.95rem; font-weight:800; cursor:pointer;
+  box-shadow:0 10px 24px rgba(15,23,42,.22); transition:transform .15s ease;
+}
+.splash-next-btn:active { transform:scale(.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-glow, .chat-bubble-float, .chat-bubble-float span, .sparkle,
+  .brand-mark-wrap, .brand-mark, .brand-name, .brand-tagline { animation:none !important; }
+}
+</style>
 </head>
 <body>
 	
-	<!-- Splash Screen -->
-  <div id="splash-screen">
-    <div class="splash-content">
-      <div class="splash-icon">
-	  <img src="fazz.webp" alt="Logo FazzQuranic Belajar Faraid" style="width:70px; height:auto;border-radius:33%" />
-	  </div>
-      <div><font color="#00FFFF" font-size="18px" ><b>Belajar Faraid</b></font></div>
-	  <p>Mohon Doa untuk <b style="color:cyan">Fasawwa Ahmadi Aqna</b></p>
-	  <p>Allahummaghfirlahu warhamhu wa'afihi wa'fuanhu...</p>
-      <div class="spinner"></div>
+  <!-- ================= LOGO SPLASH ANIMATION ================= -->
+<div class="logo-splash" id="logoSplash" role="status" aria-live="polite" aria-label="Memuat Belajar Faraid">
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="splash-bubbles" aria-hidden="true">
+    <div class="chat-bubble-float" style="left: 12%; --dur: 4.4s; --delay: 0.1s; --drift: 18px;"><span></span><span></span><span></span></div>
+    <div class="chat-bubble-float alt" style="left: 72%; --dur: 5.1s; --delay: 0.55s; --drift: -20px;"><span></span><span></span><span></span></div>
+    <div class="chat-bubble-float" style="left: 24%; --dur: 4.9s; --delay: 1.05s; --drift: 12px;"><span></span><span></span><span></span></div>
+    <div class="chat-bubble-float alt" style="left: 64%; --dur: 4.3s; --delay: 0.85s; --drift: -14px;"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="sparkle" style="--top:22%; --left:20%; --size:16px; --twinkle-dur:2.1s; --twinkle-delay:.2s;" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.7 9.3L23 12L14.7 14.7L12 23L9.3 14.7L1 12L9.3 9.3L12 1Z"/></svg>
+  </div>
+  <div class="sparkle" style="--top:28%; --left:78%; --size:12px; --twinkle-dur:2.5s; --twinkle-delay:.7s;" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.7 9.3L23 12L14.7 14.7L12 23L9.3 14.7L1 12L9.3 9.3L12 1Z"/></svg>
+  </div>
+  <div class="sparkle" style="--top:68%; --left:18%; --size:13px; --twinkle-dur:2.3s; --twinkle-delay:1.1s;" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.7 9.3L23 12L14.7 14.7L12 23L9.3 14.7L1 12L9.3 9.3L12 1Z"/></svg>
+  </div>
+  <div class="sparkle" style="--top:72%; --left:80%; --size:15px; --twinkle-dur:1.9s; --twinkle-delay:.45s;" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.7 9.3L23 12L14.7 14.7L12 23L9.3 14.7L1 12L9.3 9.3L12 1Z"/></svg>
+  </div>
+
+  <div class="brand-mark-wrap">
+    <div class="brand-mark" aria-hidden="true">
+      <img src="logo_fazz.png" alt="Logo FazzQuranic Belajar Faraid" class="brand-logo-img" style="width:72px;height:auto;border-radius:50%;" loading="eager">
     </div>
   </div>
+
+  <div class="brand-name">Belajar Faraid</div>
+  <p class="brand-tagline">Mohon doa untuk <b style="color:cyan">Fasawwa Ahmadi Aqna</b>.<br>Allahummaghfirlahu warhamhu wa'afihi wa'fuanhu...</p>
+</div>
+
+<!-- ================= SPLASH SCREEN SLIDER ================= -->
+<div class="splash-overlay hidden-splash" id="splashOverlay" role="dialog" aria-modal="true" aria-label="Pengenalan Belajar Faraid">
+  <div class="splash-top">
+    <div class="splash-logo">📚 Belajar Faraid</div>
+    <button class="splash-skip" id="skipSplashBtn" onclick="closeSplash()">Lewati</button>
+  </div>
+
+  <div class="splash-slider-viewport" id="splashViewport">
+    <div class="splash-track" id="splashTrack">
+      <div class="splash-slide">
+        <div class="slide-visual">📖</div>
+        <span class="slide-pill">Langkah 1 • Dasar Hukum</span>
+        <h2>Pahami Dasar Ilmu Faraid</h2>
+        <p>Pelajari sumber hukum waris Islam dari <strong>Al-Qur'an</strong> (An-Nisa' 11, 12, 176) dan <strong>Hadis Nabi</strong> sebagai landasan pembagian harta.</p>
+      </div>
+      <div class="splash-slide">
+        <div class="slide-visual">📊</div>
+        <span class="slide-pill">Langkah 2 • Tabel &amp; Hijab</span>
+        <h2>Kenali Ashabul Furud &amp; Hijab</h2>
+        <p>Pahami bagian pasti (1/2, 1/4, 1/8, 1/3, 2/3, 1/6), ahli waris yang terhalang (hijab), serta urutan ashabah agar pembagian tepat.</p>
+      </div>
+      <div class="splash-slide">
+        <div class="slide-visual">🧮</div>
+        <span class="slide-pill">Langkah 3 • Latihan &amp; Kalkulator</span>
+        <h2>Uji Pemahaman &amp; Simulasi</h2>
+        <p>Kerjakan latihan soal interaktif dan coba kalkulator faraid untuk melihat pembagian harta warisan lengkap dengan langkahnya.</p>
+      </div>
+	  <div class="splash-slide">
+        <div class="slide-visual">🙏</div>
+        <span class="slide-pill">Mohon Doa</span>
+        <h2>Mohon Keikhlasan Doa Untuk <br>Fasawwa Ahmadi Aqna bin Ahmad Kusnendar</h2>
+        <p>Allahummaghfirlahu warhamhu wa'afihi wa'fuanhu...#Al-Fatihah</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="splash-bottom">
+    <div class="splash-dots" id="splashDots">
+      <button class="splash-dot active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+      <button class="splash-dot" onclick="goToSlide(1)" aria-label="Slide 2"></button>
+      <button class="splash-dot" onclick="goToSlide(2)" aria-label="Slide 3"></button>
+	  <button class="splash-dot" onclick="goToSlide(3)" aria-label="Slide 4"></button>
+    </div>
+    <button class="splash-next-btn" id="splashNextBtn" onclick="nextSlide()">Lanjut →</button>
+  </div>
+</div>
   
-  <header>
-    <h1>📚 Latihan Ilmu Faraid</h1>
-    <p class="subtitle">Simulasi belajar waris Islam — baca materi, kerjakan latihan, coba kalkulator.</p>
-  </header>
+	<header>
+	  <div class="header-row">
+		<div>
+		  <h1>📚 Latihan Ilmu Faraid</h1>
+		  <p class="subtitle">Simulasi belajar waris Islam — baca materi, kerjakan latihan, coba kalkulator.</p>
+		</div>
+		<button type="button" class="btn-intro" onclick="playLogoSplash(openSplash)" title="Buka panduan singkat">ℹ Intro ✦</button>
+	  </div>
+	</header>
 
   <main>
     <!-- Navigasi tab — selalu terlihat di kedua halaman -->
@@ -256,6 +528,86 @@
   <script src="soal-dasar.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
+
+<script>
+/* ================= LOGO SPLASH ================= */
+const logoSplash = document.getElementById('logoSplash');
+let logoSplashTimer = null;
+
+function playLogoSplash(onComplete = null) {
+  clearTimeout(logoSplashTimer);
+  logoSplash.classList.remove('is-hidden');
+  logoSplashTimer = setTimeout(() => {
+    logoSplash.classList.add('is-hidden');
+    if (typeof onComplete === 'function') setTimeout(onComplete, 250);
+  }, 1900);
+}
+
+logoSplash.addEventListener('click', () => {
+  clearTimeout(logoSplashTimer);
+  logoSplash.classList.add('is-hidden');
+});
+
+/* ================= SPLASH SLIDER ================= */
+const totalSlides = 4;
+let currentSlide = 0;
+let touchStartX = 0;
+let touchEndX = 0;
+
+const splashOverlay = document.getElementById('splashOverlay');
+const splashTrack = document.getElementById('splashTrack');
+const splashDots = document.querySelectorAll('.splash-dot');
+const splashNextBtn = document.getElementById('splashNextBtn');
+const splashViewport = document.getElementById('splashViewport');
+
+function initSplash() {
+  const seenSplash = localStorage.getItem('faraid_splash_seen');
+  if (seenSplash !== 'true') {
+    playLogoSplash(() => {
+      splashOverlay.classList.remove('hidden-splash', 'closing');
+    });
+  } else {
+    playLogoSplash();
+  }
+}
+
+function openSplash() {
+  goToSlide(0);
+  splashOverlay.classList.remove('hidden-splash', 'closing');
+}
+
+function closeSplash() {
+  localStorage.setItem('faraid_splash_seen', 'true');
+  splashOverlay.classList.add('closing');
+  setTimeout(() => splashOverlay.classList.add('hidden-splash'), 320);
+}
+
+function goToSlide(index) {
+  currentSlide = Math.max(0, Math.min(index, totalSlides - 1));
+  splashTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+  splashDots.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
+  splashNextBtn.textContent = currentSlide === totalSlides - 1 ? 'Mulai Belajar ✨' : 'Lanjut →';
+}
+
+function nextSlide() {
+  if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+  else closeSplash();
+}
+
+splashViewport.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+splashViewport.addEventListener('touchend', (e) => {
+  touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  if (diff > 45 && currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+  else if (diff < -45 && currentSlide > 0) goToSlide(currentSlide - 1);
+}, { passive: true });
+
+/* Jalankan splash saat halaman siap */
+document.addEventListener('DOMContentLoaded', initSplash);
+</script>
 
 <script type="application/ld+json">
 {
